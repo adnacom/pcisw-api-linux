@@ -49,7 +49,7 @@ All hardware access goes through `Protocol.DeviceDataReader`.
 
 ## 2. System Requirements
 
-- **OS:** Linux x86_64 (kernel 4.15+)
+- **OS:** Linux on x86_64 or aarch64 (kernel 4.15+). The SDK ships compiled modules for both architectures.
 - **Python:** 3.10 – 3.13 (the SDK ships pre-compiled extension modules for CPython 3.10, 3.11, 3.12 and 3.13; the import system selects the one matching the running interpreter)
 - **Privileges:** Root access (or a udev rule granting group access to the device)
 - **GTK3:** Required only if using `adnacom_monitor.firmware.FirmwarePage` (the GUI widget)

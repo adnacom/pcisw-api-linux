@@ -20,7 +20,7 @@ Cross-distribution compatibility:
 ## Requirements
 
 - **Python 3.10 – 3.13** — the SDK ships pre-compiled native extensions for CPython 3.10, 3.11, 3.12 and 3.13, and the installer automatically picks the one matching your interpreter. Ubuntu 22.04 (Python 3.10), Ubuntu 24.04 (3.12), and current Fedora/openSUSE/Arch releases all work out of the box.
-- Linux with GTK3 (for the GUI application).
+- **Linux on x86_64 or aarch64** (64-bit ARM), with GTK3 for the GUI application. The SDK ships the compiled modules for both architectures, and the installer picks the matching set.
 
 > ⚠️ **Do NOT change the system default `python3`** (via `update-alternatives` or symlinks). Ubuntu system tools (`apt`, `gi`, `apt_pkg`) are compiled against the exact system interpreter and will break. There is no need to: the SDK works with your system's own Python. If you changed the default while following older instructions, revert it now:
 > ```bash
@@ -110,6 +110,12 @@ sudo update-alternatives --set python3 /usr/bin/python3.10
 **Cause:** The venv was created with a Python version the SDK has no pre-compiled extension for (for example a very new interpreter).
 
 **Fix:** Re-run `./install.sh` — it recreates the venv with a supported interpreter, or reports which versions this SDK build supports.
+
+### `ImportError: adnacom-monitor ... ships pre-compiled modules for x86_64, aarch64, but this machine is ...`
+
+**Cause:** The machine's CPU architecture is neither x86_64 nor aarch64 (for example 32-bit ARM, `armv7l`). The SDK has no compiled modules for it.
+
+**Fix:** Use a 64-bit x86 or 64-bit ARM system with a 64-bit OS. On a Raspberry Pi, for example, that means the 64-bit Raspberry Pi OS.
 
 ### `ImportError` pointing at `/usr/lib/python3/dist-packages/gi/__init__.py` while inside the venv
 

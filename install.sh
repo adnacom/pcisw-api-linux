@@ -32,9 +32,11 @@ fi
 # Which Python versions does this SDK build ship?
 # ---------------------------------------------------------------------------
 
+ARCH="$(uname -m)"   # x86_64 or aarch64, as in the module file names
+
 supported_versions() {
     local so
-    for so in "$PKG_DIR"/Protocol.cpython-3*.so; do
+    for so in "$PKG_DIR"/Protocol.cpython-3*-"$ARCH"-linux-gnu.so; do
         [ -e "$so" ] || continue
         local tag=${so##*/Protocol.cpython-3}   # e.g. 10-x86_64-linux-gnu.so
         printf '3.%s\n' "${tag%%-*}"
@@ -42,7 +44,12 @@ supported_versions() {
 }
 
 SUPPORTED=$(supported_versions)
-[ -n "$SUPPORTED" ] || die "No pre-compiled modules found in $PKG_DIR — is this a complete SDK checkout?"
+if [ -z "$SUPPORTED" ]; then
+    ls "$PKG_DIR"/Protocol.cpython-3*.so >/dev/null 2>&1 \
+        || die "No pre-compiled modules found in $PKG_DIR — is this a complete SDK checkout?"
+    die "This SDK has no pre-compiled modules for this machine's architecture ($ARCH). Supported: x86_64, aarch64."
+fi
+info "Architecture: $ARCH"
 
 python_version_of() {
     "$1" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null
@@ -110,7 +117,7 @@ else
 fi
 
 [ -n "$PYTHON" ] || die "No installed Python matches this SDK's pre-compiled modules.
-       System python3 is ${SYSTEM_PY_VERSION:-not found}; supported versions: $(echo $SUPPORTED | tr '\n' ' ').
+       System python3 is ${SYSTEM_PY_VERSION:-not found}; supported versions on $ARCH: $(echo $SUPPORTED | tr '\n' ' ').
        Install one of the supported versions and re-run this script."
 
 info "Using $PYTHON (Python $(python_version_of "$PYTHON"))"
